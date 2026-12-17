@@ -22,7 +22,7 @@ mysql = {
 
   # Shared core, 0.6 GB RAM (~9-14 USD/month). Was db-custom-2-7680
   # (2 vCPU, 7.5 GB, ~99 USD/month). Zonal, 10 GB HDD, no autoresize.
-  tier              = "db-f1-micro"
+  tier              = "db-custom-1-3840" # 1 vCPU, 3.75 GB: performance_schema needs >= 3 GB (POC only, ~50 USD/month)
   availability_type = "ZONAL"
   disk_type         = "PD_HDD"
   disk_size_gb      = 10
