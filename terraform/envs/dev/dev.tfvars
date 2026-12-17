@@ -44,7 +44,7 @@ mysql = {
 
   query_insights_enabled = false
 
-  database_flags = {}
+  database_flags = { performance_schema = "on" } # srv-mon monitoring reads performance_schema
 
   databases  = ["training"]
   admin_user = "dbadmin"
