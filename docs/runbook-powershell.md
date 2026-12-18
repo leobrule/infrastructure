@@ -94,7 +94,7 @@ The name `mysql-dev` can't be reused for up to a week after it is deleted.
 
 ## Azure SQL Database (free offer)
 
-One-time setup first: `bootstrapzure\README.md` (Cloud Shell script, then three
+One-time setup first: `bootstrap\azure\README.md` (Cloud Shell script, then three
 `gh variable set`). Then the same switch pattern, in `dev.tfvars`:
 
 ```hcl
