@@ -55,7 +55,7 @@ mysql = {
 # month. With AutoPause it pauses when the allowance is used up and is never
 # billed. Needs the one-time setup in bootstrap/azure/README.md first.
 # false: Terraform DESTROYS the server, the database and its data.
-azure_sql_enabled = false
+azure_sql_enabled = true
 
 azure_sql = {
   name           = "sql-infra-dev" # random suffix added: sql-infra-dev-xxxxxx
