@@ -49,3 +49,25 @@ mysql = {
   databases  = ["training"]
   admin_user = "dbadmin"
 }
+
+# --- Azure SQL Database (free offer) -------------------------------------------
+# Cost: 0. Free offer = 100,000 vCore-seconds, 32 GB data, 32 GB backup per
+# month. With AutoPause it pauses when the allowance is used up and is never
+# billed. Needs the one-time setup in bootstrap/azure/README.md first.
+# false: Terraform DESTROYS the server, the database and its data.
+azure_sql_enabled = false
+
+azure_sql = {
+  name           = "sql-infra-dev" # random suffix added: sql-infra-dev-xxxxxx
+  resource_group = "rg-infra-dev"  # created by bootstrap/azure/setup-github-oidc.sh
+  location       = "northeurope"   # all free databases of the subscription share one region
+  database_name  = "sqldb-dev"
+  admin_user     = "sqladmin"
+
+  max_size_gb                    = 32          # free offer limit
+  auto_pause_delay_minutes       = 60          # pause after 1 h idle
+  free_limit_exhaustion_behavior = "AutoPause" # never bill; "BillOverUsage" keeps it running
+
+  # Firewall: name = public IPv4. Empty = no one can connect.
+  allowed_ips = {}
+}

@@ -16,7 +16,9 @@ that you cannot see — record your work in `docs/session-log.md` instead.
 | Path | What | How it is applied |
 | --- | --- | --- |
 | `bootstrap/` | State bucket `mysqlproject-501213-tfstate`, service account `tf-deployer`, WIF pool `github-pool` | Locally, by Leo, only when he asks. Never from the pipeline |
+| `bootstrap/azure/` | Azure resource group `rg-infra-dev`, Entra app `github-infrastructure-deployer` with GitHub OIDC credentials | Once, by Leo, in Azure Cloud Shell (`setup-github-oidc.sh`) |
 | `terraform/modules/cloudsql-mysql/` | Cloud SQL module | Through `envs/dev` |
+| `terraform/modules/azure-sql-free/` | Azure SQL Database on the free offer (azapi provider) | Through `envs/dev`, switch `azure_sql_enabled` |
 | `terraform/envs/dev/` | Dev environment; **all settings in `dev.tfvars`** | PR → `terraform-plan` → merge → `dev` approval → `terraform-apply` |
 | `.github/workflows/` | `terraform-plan.yml` (PR), `terraform-apply.yml` (merge), `terraform-destroy.yml` (manual) | GitHub Actions |
 | `ansible/` | Phase 6: in-database config (app databases, users, grants) for `mysql-dev`; see `ansible/README.md` | Leo runs it from srv-iac through the Cloud SQL Auth Proxy, after the PR is merged |
