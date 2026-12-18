@@ -92,6 +92,27 @@ merge that touches `terraform/` recreates the instance. Prefer the switch.
 
 The name `mysql-dev` can't be reused for up to a week after it is deleted.
 
+## Azure SQL Database (free offer)
+
+One-time setup first: `bootstrap\azure\README.md` (Cloud Shell script, then three
+`gh variable set`). Then the same switch pattern, in `dev.tfvars`:
+
+```hcl
+azure_sql_enabled = true    # on: server sql-infra-dev-xxxxxx + database sqldb-dev, cost 0
+azure_sql_enabled = false   # off: DESTROYS the server, the database and its data
+```
+
+Plan: on `6 to add` (plus one per `allowed_ips` entry); off `6 to destroy`.
+Free offer: 100,000 vCore-seconds, 32 GB data, 32 GB backup per month; with
+`AutoPause` it pauses when that runs out and is never billed. It pauses by
+itself after 60 idle minutes; the first connection afterwards wakes it (about 1 min).
+
+```powershell
+gcloud secrets versions access latest --secret=sql-infra-dev-sqladmin-password
+terraform -chdir=terraform\envs\dev output azure_sql_server_fqdn
+sqlcmd -S <fqdn> -d sqldb-dev -U sqladmin -N   # needs your IP in allowed_ips
+```
+
 ## Bootstrap (rare, local only)
 
 Only when the pipeline's own permissions change (new role for `tf-deployer`,

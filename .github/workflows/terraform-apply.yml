@@ -25,6 +25,12 @@ env:
   TF_INPUT: "false"
   WORKDIR: terraform/envs/dev
   VAR_FILE: dev.tfvars
+  # Azure (OIDC, no secret). Set up by bootstrap/azure; empty until then,
+  # which is fine while azure_sql_enabled = false.
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
 
 jobs:
   apply:

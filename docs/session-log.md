@@ -17,6 +17,21 @@ Template:
 
 ---
 
+## 2026-12-18 — Azure SQL — free-offer database added (off)
+
+- Done: module `azure-sql-free` (azapi: server, free-offer serverless database,
+  firewall rules, admin password in GCP Secret Manager), wired into `envs/dev`
+  behind `azure_sql_enabled = false`; Azure OIDC env vars in the three workflows;
+  `bootstrap/azure` Cloud Shell script for the resource group, Entra app,
+  federated credentials and RG-scoped Contributor.
+- Why azapi: azurerm 5.16 has no free-offer setting; the ARM API has
+  `useFreeLimit` and `freeLimitExhaustionBehavior` (2023-08-01).
+- PRs: `dev: add Azure SQL Database (free offer), off by default` (open).
+- Plan result: no changes (switch off; no Azure credentials needed).
+- Cost impact: none now; 0 when on (free offer with AutoPause).
+- Open: run `bootstrap/azure`, set the GitHub variables, then a PR with
+  `azure_sql_enabled = true`.
+
 ## 2026-11-27 — Phase 5 — mysql-dev turned off again
 
 - Done: `mysql_enabled = false` in `dev.tfvars` to destroy `mysql-dev` (Leo's request).

@@ -41,3 +41,26 @@ moved {
   from = module.mysql
   to   = module.mysql[0]
 }
+
+# azure_sql_enabled = false removes the Azure SQL server and database (and data).
+module "azure_sql" {
+  source = "../../modules/azure-sql-free"
+  count  = var.azure_sql_enabled ? 1 : 0
+
+  project_id                     = var.project_id
+  name                           = var.azure_sql.name
+  resource_group                 = var.azure_sql.resource_group
+  location                       = var.azure_sql.location
+  database_name                  = var.azure_sql.database_name
+  admin_user                     = var.azure_sql.admin_user
+  max_size_gb                    = var.azure_sql.max_size_gb
+  auto_pause_delay_minutes       = var.azure_sql.auto_pause_delay_minutes
+  free_limit_exhaustion_behavior = var.azure_sql.free_limit_exhaustion_behavior
+  allowed_ips                    = var.azure_sql.allowed_ips
+
+  tags = {
+    env        = var.environment
+    managed_by = "terraform"
+    repo       = "infrastructure"
+  }
+}

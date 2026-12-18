@@ -42,3 +42,24 @@ variable "mysql" {
     admin_user               = optional(string, "dbadmin")
   })
 }
+
+variable "azure_sql_enabled" {
+  description = "On/off switch for the Azure SQL free-offer database. false destroys it and its data; true creates it."
+  type        = bool
+  default     = false
+}
+
+variable "azure_sql" {
+  description = "Azure SQL Database (free offer) settings. Change them in dev.tfvars through a pull request."
+  type = object({
+    name                           = string
+    resource_group                 = string
+    location                       = optional(string, "northeurope")
+    database_name                  = string
+    admin_user                     = optional(string, "sqladmin")
+    max_size_gb                    = optional(number, 32)
+    auto_pause_delay_minutes       = optional(number, 60)
+    free_limit_exhaustion_behavior = optional(string, "AutoPause")
+    allowed_ips                    = optional(map(string), {})
+  })
+}
