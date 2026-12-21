@@ -7,8 +7,14 @@ Azure CLI because it only needs a handful of resources and no state.
 | --- | --- | --- |
 | Resource group | `rg-infra-dev` (North Europe) | The only place the pipeline can create things |
 | Entra app + service principal | `github-infrastructure-deployer` | Identity of GitHub Actions in Azure |
-| Federated credential | `github-pr` → `repo:leobrule/infrastructure:pull_request` | `terraform-plan` on PRs, no secret |
-| Federated credential | `github-env-dev` → `repo:leobrule/infrastructure:environment:dev` | `terraform-apply` / `terraform-destroy` after approval |
+| Federated credential | `github-pr` → `repo:leobrule@80791206/infrastructure@1457696611:pull_request` | `terraform-plan` on PRs, no secret |
+| Federated credential | `github-env-dev` → `repo:leobrule@80791206/infrastructure@1457696611:environment:dev` | `terraform-apply` / `terraform-destroy` after approval |
+
+The subjects use GitHub's **immutable** format (`owner@id/repo@id`), which this
+repo's OIDC tokens carry. A plain `repo:leobrule/infrastructure:...` subject is
+refused with `AADSTS700213`. Check the format with
+`gh api repos/leobrule/infrastructure/actions/oidc/customization/sub`.
+GCP is not affected: its WIF provider matches on `assertion.repository`.
 | Role | Contributor on `rg-infra-dev` only | Not on the subscription |
 | Resource provider | `Microsoft.Sql` registered | The scoped role can't register it |
 

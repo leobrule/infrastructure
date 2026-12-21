@@ -17,6 +17,10 @@ RG="${RG:-rg-infra-dev}"
 LOCATION="${LOCATION:-northeurope}"
 APP_NAME="${APP_NAME:-github-infrastructure-deployer}"
 SUBSCRIPTION_ID="${SUBSCRIPTION_ID:-$(az account show --query id -o tsv)}"
+# Start of the "sub" claim in GitHub's OIDC tokens. This repo uses GitHub's
+# immutable subject format (owner@id/repo@id), not plain "repo:owner/repo".
+# Check it with: gh api repos/leobrule/infrastructure/actions/oidc/customization/sub
+SUB_PREFIX="${SUB_PREFIX:-repo:leobrule@80791206/infrastructure@1457696611}"
 
 az account set --subscription "$SUBSCRIPTION_ID"
 TENANT_ID="$(az account show --query tenantId -o tsv)"
@@ -39,8 +43,13 @@ if [ -z "$SP_ID" ]; then
   SP_ID="$(az ad sp create --id "$APP_ID" --query id -o tsv)"
 fi
 
-add_fic() { # name subject description
-  if [ -z "$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$1'].name" -o tsv)" ]; then
+add_fic() { # name subject description (recreated if the subject differs)
+  current="$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$1'].subject" -o tsv)"
+  if [ -n "$current" ] && [ "$current" != "$2" ]; then
+    az ad app federated-credential delete --id "$APP_ID" --federated-credential-id "$1"
+    current=""
+  fi
+  if [ -z "$current" ]; then
     az ad app federated-credential create --id "$APP_ID" -o none --parameters "{
       \"name\": \"$1\",
       \"issuer\": \"https://token.actions.githubusercontent.com\",
@@ -50,8 +59,8 @@ add_fic() { # name subject description
     }"
   fi
 }
-add_fic github-pr        "repo:$REPO:pull_request"    "terraform-plan on pull requests"
-add_fic github-env-dev   "repo:$REPO:environment:dev" "terraform-apply / terraform-destroy (dev environment)"
+add_fic github-pr      "$SUB_PREFIX:pull_request"    "terraform-plan on pull requests"
+add_fic github-env-dev "$SUB_PREFIX:environment:dev" "terraform-apply / terraform-destroy (dev environment)"
 
 if [ -z "$(az role assignment list --assignee "$SP_ID" --scope "$RG_ID" --role Contributor --query '[0].id' -o tsv)" ]; then
   az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \

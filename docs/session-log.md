@@ -17,6 +17,17 @@ Template:
 
 ---
 
+## 2026-12-21 — Azure SQL — apply failed at Azure sign-in
+
+- Done: PR #18 apply created the random values and the GCP secret, then failed
+  on the server: `AADSTS700213`, no federated credential for subject
+  `repo:leobrule@80791206/infrastructure@1457696611:environment:dev`. The repo
+  uses GitHub's immutable OIDC subjects; the bootstrap script used the plain format.
+  The PR plan never noticed: planning a create doesn't call Azure.
+- Fix: script now uses the immutable prefix and recreates credentials whose
+  subject differs. Rerun it in Cloud Shell, then rerun the failed apply.
+- Open: rerun apply (expected: server + database, 2 to add).
+
 ## 2026-12-18 — Azure SQL — free-offer database added (off)
 
 - Done: module `azure-sql-free` (azapi: server, free-offer serverless database,
