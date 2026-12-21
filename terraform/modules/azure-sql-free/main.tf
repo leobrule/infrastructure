@@ -13,8 +13,15 @@ locals {
   api               = "2023-08-01"
 }
 
+# New suffix (so a new server name) whenever the region changes: Azure keeps
+# a server name tied to the region of a failed or deleted server for a while,
+# so reusing the name in another region fails with InvalidResourceLocation.
 resource "random_id" "server" {
   byte_length = 3
+
+  keepers = {
+    location = var.location
+  }
 }
 
 # Azure SQL wants 3 of 4 character classes.
