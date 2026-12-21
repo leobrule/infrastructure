@@ -60,7 +60,7 @@ azure_sql_enabled = true
 azure_sql = {
   name           = "sql-infra-dev" # random suffix added: sql-infra-dev-xxxxxx
   resource_group = "rg-infra-dev"  # created by bootstrap/azure/setup-github-oidc.sh
-  location       = "northeurope"   # all free databases of the subscription share one region
+  location       = "francecentral" # SQL provisioning is restricted for this subscription in northeurope/westeurope; all free databases share one region
   database_name  = "sqldb-dev"
   admin_user     = "sqladmin"
 
