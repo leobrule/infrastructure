@@ -17,6 +17,39 @@ Template:
 
 ---
 
+## 2026-12-22 — Azure SQL — monitored from srv-mon, on demand
+
+- Done: the srv-mon collectors watch `sqldb-dev` as a contained read-only user
+  `svc_mon` (VIEW DATABASE STATE), created by Leo with a laptop script that reads
+  the admin password from Secret Manager. Monitoring is off by default because
+  polling keeps a serverless database awake: `sudo mon-pack azuresql on` on
+  srv-mon turns it on, and it switches itself off after `PAUSE_AFTER_HOURS`
+  (set to 10 minutes). The console shows the database grey as PAUSED while off.
+  First full cycle ran 2026-12-22: wake-up retry (error 40613, ~1 min), data
+  collected, automatic switch-off after 10 minutes.
+- PRs (other repos): srv-mon-collectors #12–#15, srv-mon-web #12–#13 (merged).
+- Plan result: no changes (docs only).
+- Cost impact: none; each 10-minute check uses ~70 minutes of the free
+  allowance (the database stays awake for its 60-minute auto-pause delay).
+- Open: none in this repo.
+
+## 2026-12-21 — Azure SQL — deployed in francecentral
+
+- Done: after the OIDC fix (#19) the apply reached Azure, then failed with
+  `ProvisioningDisabled`: this subscription can't create SQL servers in
+  northeurope, westeurope, germanywestcentral or switzerlandnorth. Moved the
+  database to francecentral (#20; the resource group stays in northeurope).
+  The failed create kept its server name reserved in northeurope (409
+  `InvalidResourceLocation`), so the name's random suffix now changes with the
+  region (#21). Apply succeeded: server `sql-infra-dev-888622`, database
+  `sqldb-dev`, admin password in Secret Manager `sql-infra-dev-sqladmin-password`.
+- By hand, outside Terraform: a firewall rule for Leo's home IP (portal;
+  kept out of `dev.tfvars` because the repo is public).
+- PRs: #19 OIDC subject fix, #20 francecentral, #21 server name per region (merged).
+- Plan result: #21 apply: server + database added.
+- Cost impact: none (free offer, AutoPause when the monthly allowance is used).
+- Open: none. The reserved name `sql-infra-dev-e5d16c` in northeurope needs no action.
+
 ## 2026-12-21 — Azure SQL — apply failed at Azure sign-in
 
 - Done: PR #18 apply created the random values and the GCP secret, then failed
@@ -26,7 +59,7 @@ Template:
   The PR plan never noticed: planning a create doesn't call Azure.
 - Fix: script now uses the immutable prefix and recreates credentials whose
   subject differs. Rerun it in Cloud Shell, then rerun the failed apply.
-- Open: rerun apply (expected: server + database, 2 to add).
+- Open: rerun apply (expected: server + database, 2 to add). Done, see above.
 
 ## 2026-12-18 — Azure SQL — free-offer database added (off)
 
